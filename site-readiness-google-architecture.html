@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoSpatial Site Readiness Analyzer - Visual System Design</title>
+  <style>
+    :root {
+      --bg: #060606;
+      --panel: #101010;
+      --text: #f2efe8;
+      --muted: #c5beb2;
+      --line: rgba(255, 255, 255, 0.12);
+      --blue: #174f8c;
+      --green: #0f5b49;
+      --amber: #7a4706;
+      --purple: #4a3c96;
+      --rust: #863316;
+      --gray: #4b4944;
+      --good: #185e53;
+      --warn: #9a6408;
+      --bad: #8e2022;
+      --excellent: #365f08;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #111 0%, #070707 38%, #030303 100%);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.45;
+    }
+
+    .page {
+      width: min(1400px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 60px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      letter-spacing: 0.01em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .section {
+      margin-top: 26px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.01));
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .section h2 {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+    }
+
+    .small-subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin: -8px 0 18px;
+      font-size: 0.98rem;
+    }
+
+    .box {
+      border-radius: 24px;
+      padding: 28px 30px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      position: relative;
+    }
+
+    .box h3,
+    .mini-box h3 {
+      margin: 0 0 8px;
+      font-size: clamp(1.2rem, 2vw, 1.55rem);
+    }
+
+    .box p,
+    .mini-box p,
+    .note {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 0.98rem;
+    }
+
+    .blue { background: var(--blue); }
+    .green { background: var(--green); }
+    .amber { background: var(--amber); }
+    .purple { background: var(--purple); }
+    .rust { background: var(--rust); }
+    .gray { background: var(--gray); }
+
+    .vertical-flow {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .arrow-down {
+      width: 2px;
+      height: 34px;
+      margin: -2px auto 0;
+      background: rgba(255, 255, 255, 0.75);
+      position: relative;
+    }
+
+    .arrow-down::after {
+      content: "";
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 12px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .row-three {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .mini-box {
+      border-radius: 22px;
+      padding: 24px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+      background: var(--amber);
+    }
+
+    .diagram-wide {
+      position: relative;
+      padding: 8px 0 0;
+    }
+
+    .diagram-wide .row {
+      display: grid;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .diagram-wide .row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .diagram-wide .row.triple {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .connector-label {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 8px 0 16px;
+    }
+
+    .connector-vertical {
+      width: 2px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.72);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .connector-vertical::after {
+      content: "";
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 12px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .fork-lines {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      height: 76px;
+      align-items: end;
+      margin-top: -8px;
+    }
+
+    .fork-lines .line {
+      height: 100%;
+      position: relative;
+    }
+
+    .fork-lines .line::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 2px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.68);
+      transform: translateX(-50%);
+    }
+
+    .fork-lines .line::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      width: 48%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.68);
+      transform-origin: left center;
+    }
+
+    .fork-lines .left::after {
+      transform: rotate(130deg);
+    }
+
+    .fork-lines .mid::after {
+      width: 2px;
+      height: 26px;
+      left: calc(50% - 1px);
+      bottom: 6px;
+      transform: none;
+    }
+
+    .fork-lines .right::after {
+      transform: rotate(50deg);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px 28px;
+      align-items: start;
+    }
+
+    .score-card {
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 28px 24px;
+      min-height: 210px;
+      text-align: center;
+    }
+
+    .score-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.28rem;
+    }
+
+    .score-card p {
+      margin: 8px 0;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.98rem;
+    }
+
+    .mid-total {
+      width: min(640px, 100%);
+      margin: 22px auto 0;
+    }
+
+    .bands {
+      margin-top: 26px;
+      text-align: center;
+    }
+
+    .bands-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .band {
+      border-radius: 18px;
+      padding: 18px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sim-panel {
+      display: grid;
+      gap: 18px;
+    }
+
+    .line-sep {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.82);
+      margin: 4px 0 8px;
+    }
+
+    .bar-grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 250px 1fr 90px;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .bar-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .bar-label span {
+      display: block;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 4px;
+    }
+
+    .bar-track {
+      height: 48px;
+      background: #2b2a27;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 12px;
+    }
+
+    .bar-score {
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .summary-card {
+      width: min(640px, 100%);
+      margin: 10px auto 0;
+    }
+
+    .summary-card .big {
+      display: block;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .caption {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 18px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .map-canvas {
+      background: #302f2c;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 28px;
+      padding: 24px;
+      position: relative;
+      min-height: 720px;
+      overflow: hidden;
+    }
+
+    .map-title {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 1rem;
+    }
+
+    .radius {
+      width: 470px;
+      height: 470px;
+      border: 3px dashed #2c6fb8;
+      border-radius: 50%;
+      position: absolute;
+      top: 128px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0.95;
+    }
+
+    .radius-label {
+      position: absolute;
+      top: 130px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 1rem;
+    }
+
+    .marker {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.94);
+    }
+
+    .marker.site { background: #1fa67a; }
+    .marker.comp { background: #e34a49; }
+
+    .poi {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      background: #3888dc;
+    }
+
+    .site-label {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.95rem;
+    }
+
+    .popup {
+      position: absolute;
+      right: 54px;
+      top: 170px;
+      width: 310px;
+      padding: 22px 20px;
+      border-radius: 18px;
+      background: rgba(66, 65, 61, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .popup h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .popup p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .popup::after {
+      content: "";
+      position: absolute;
+      left: 42px;
+      bottom: -20px;
+      width: 2px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.26);
+      transform: rotate(45deg);
+      transform-origin: top left;
+    }
+
+    .legend-panel {
+      padding-top: 8px;
+    }
+
+    .legend-panel h3 {
+      font-size: 1.9rem;
+      margin: 0 0 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 22px;
+      font-size: 1rem;
+    }
+
+    .legend-dot,
+    .legend-square {
+      flex: 0 0 auto;
+    }
+
+    .legend-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.92);
+    }
+
+    .legend-square {
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      background: #3888dc;
+    }
+
+    .legend-line {
+      width: 52px;
+      height: 0;
+      border-top: 4px dashed #2c6fb8;
+    }
+
+    .side-note {
+      margin-top: 48px;
+    }
+
+    .side-note h4 {
+      font-size: 1.6rem;
+      margin: 0 0 12px;
+    }
+
+    .side-note ul {
+      margin: 0;
+      padding-left: 20px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 1rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .detail-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .detail-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+
+    .detail-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .response-card {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.84);
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    @media (max-width: 1100px) {
+      .row-three,
+      .score-grid,
+      .map-grid,
+      .detail-grid,
+      .bands-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .diagram-wide .row.triple {
+        grid-template-columns: 1fr;
+      }
+
+      .fork-lines {
+        display: none;
+      }
+
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .bar-score {
+        text-align: left;
+      }
+
+      .map-canvas {
+        min-height: 620px;
+      }
+
+      .radius {
+        width: 360px;
+        height: 360px;
+        top: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>GeoSpatial Site Readiness Analyzer</h1>
+      <p>Visual workflow, architecture, scoring model, simulation, and map behavior for the Google Maps API version.</p>
+    </header>
+
+    <section class="section">
+      <h2>Architecture Diagram</h2>
+      <div class="small-subtitle">Frontend -> Backend -> Google APIs -> Scoring Engine -> Output Layer</div>
+      <div class="diagram-wide">
+        <div class="row single">
+          <div class="box blue">
+            <h3>Frontend (React)</h3>
+            <p>User input form · Google Maps JS · Score dashboard · Marker overlays</p>
+          </div>
+        </div>
+        <div class="connector-vertical"></div>
+        <div class="connector-label">POST /analyze</div>
+        <div class="row single">
+          <div class="box green">
+            <h3>Backend (FastAPI)</h3>
+            <p>Route handler · API orchestrator · Feature builder · Response serializer</p>
+          </div>
+        </div>
+        <div class="fork-lines">
+          <div class="line left"></div>
+          <div class="line mid"></div>
+          <div class="line right"></div>
+        </div>
+        <div class="row triple">
+          <div class="mini-box">
+            <h3>Geocoding API</h3>
+            <p>Address -> lat/lng</p>
+          </div>
+          <div class="mini-box">
+            <h3>Places API</h3>
+            <p>Competitors · POIs</p>
+          </div>
+          <div class="mini-box">
+            <h3>Distance Matrix</h3>
+            <p>Travel times · routes</p>
+          </div>
+        </div>
+        <div class="connector-vertical"></div>
+        <div class="row single">
+          <div class="box purple">
+            <h3>Scoring Engine</h3>
+            <p>Competitor score · Accessibility score · POI score · Demand score -> total (0-100)</p>
+          </div>
+        </div>
+        <div class="connector-vertical"></div>
+        <div class="connector-label">JSON response</div>
+        <div class="row single">
+          <div class="box rust">
+            <h3>Output Layer</h3>
+            <p>Score card · Map markers · Breakdown chart · Popups</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Workflow Pipeline</h2>
+      <div class="small-subtitle">Step-by-step data movement from user query to visual site recommendation</div>
+      <div class="vertical-flow">
+        <div class="box blue">
+          <h3>1 · User input</h3>
+          <p>Location: "Ahmedabad" · Business: "Restaurant"</p>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="box amber">
+          <h3>2 · Geocoding API</h3>
+          <p>"Ahmedabad" -> lat: 23.0225, lng: 72.5714</p>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="box amber">
+          <h3>3 · Places API — competitors</h3>
+          <p>Nearby same-type businesses within analysis radius</p>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="box amber">
+          <h3>4 · Places API — POIs</h3>
+          <p>Offices, malls, transit stops, hotels, hospitals nearby</p>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="box amber">
+          <h3>5 · Distance Matrix API</h3>
+          <p>Average travel time from demand anchors and transit origins</p>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="box green">
+          <h3>6 · Feature engineering</h3>
+          <p>Normalize counts, times, density, and activity into score-ready metrics</p>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="box purple">
+          <h3>7 · Scoring engine</h3>
+          <p>Weighted sum produces a total readiness score from 0 to 100</p>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="box rust">
+          <h3>8 · Output + visualization</h3>
+          <p>JSON response · React score card · Marker overlays · Interactive map popup</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Scoring Model</h2>
+      <div class="small-subtitle">Total score = sum of 4 explainable components, capped at 100</div>
+      <div class="score-grid">
+        <div class="score-card rust">
+          <h3>Competitor score · max 30</h3>
+          <p>Moderate competition validates market demand. Excessive competition lowers readiness.</p>
+          <p><strong>Logic:</strong> best score in an ideal competition band, penalty for oversaturation.</p>
+          <p><strong>Example:</strong> if 6-15 competitors in 3 km -> near full score.</p>
+        </div>
+        <div class="score-card green">
+          <h3>Accessibility score · max 30</h3>
+          <p>Lower travel time means a stronger reachability profile for customers and delivery.</p>
+          <p><strong>Formula:</strong> score = 30 x (1 - t / 30)</p>
+          <p><strong>Where:</strong> t = average travel time in minutes, capped at 30.</p>
+        </div>
+        <div class="score-card blue">
+          <h3>POI score · max 20</h3>
+          <p>More foot-traffic anchors create stronger commercial context and daily activity.</p>
+          <p><strong>Weighted POIs:</strong> office, transit, mall, hotel, hospital, school.</p>
+          <p><strong>Normalization:</strong> weighted index scaled into 0-20.</p>
+        </div>
+        <div class="score-card purple">
+          <h3>Demand score · max 20</h3>
+          <p>Captures urban activity using review volume, commercial presence, and supporting density.</p>
+          <p><strong>Logic:</strong> demand is estimated, not guessed from competition alone.</p>
+          <p><strong>Purpose:</strong> avoids over-rewarding isolated low-competition zones.</p>
+        </div>
+      </div>
+      <div class="mid-total">
+        <div class="box gray">
+          <h3>Total site readiness score</h3>
+          <p>= competitor + accessibility + POI + demand</p>
+        </div>
+      </div>
+      <div class="bands">
+        <h2 style="font-size:1.55rem; margin-bottom:0;">Score Interpretation Bands</h2>
+        <div class="bands-grid">
+          <div class="band" style="background: var(--bad);">0-40 · Avoid</div>
+          <div class="band" style="background: var(--warn);">41-60 · Moderate</div>
+          <div class="band" style="background: var(--good);">61-80 · Good</div>
+          <div class="band" style="background: var(--excellent);">81-100 · Excellent</div>
+        </div>
+        <div class="caption">All components are explainable and configurable by business type in backend scoring config.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Simulation · Ahmedabad · Restaurant</h2>
+      <div class="sim-panel">
+        <div class="box blue">
+          <h3>Input</h3>
+          <p>Location: "Ahmedabad, Gujarat" · Business type: "restaurant" · Radius: 3 km</p>
+        </div>
+
+        <h2 style="font-size:1.55rem; margin:10px 0 0;">Raw API Data Fetched</h2>
+        <div class="row-three">
+          <div class="mini-box">
+            <h3>Geocoding</h3>
+            <p>lat: 23.0225</p>
+            <p>lng: 72.5714</p>
+          </div>
+          <div class="mini-box">
+            <h3>Places API</h3>
+            <p>18 restaurants found</p>
+            <p>37 supporting POIs found</p>
+          </div>
+          <div class="mini-box">
+            <h3>Distance Matrix</h3>
+            <p>Avg travel: 11.5 min</p>
+            <p>from 4 demand origins</p>
+          </div>
+        </div>
+
+        <div class="line-sep"></div>
+        <h2 style="font-size:1.55rem; margin:0;">Score Computation</h2>
+        <div class="bar-grid">
+          <div class="bar-row">
+            <div class="bar-label">Competitor<span>18 nearby rivals -> moderate saturation</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:56.7%; background: var(--rust);"></div></div>
+            <div class="bar-score">17 / 30</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Accessibility<span>t = 11.5 min average travel time</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:80%; background: var(--green);"></div></div>
+            <div class="bar-score">24 / 30</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">POI<span>Weighted business-support ecosystem</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:80%; background: var(--blue);"></div></div>
+            <div class="bar-score">16 / 20</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Demand<span>Commercial activity and urban intensity</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:75%; background: var(--purple);"></div></div>
+            <div class="bar-score">15 / 20</div>
+          </div>
+        </div>
+
+        <div class="line-sep"></div>
+        <div class="summary-card">
+          <div class="box green">
+            <h3>Total site readiness score</h3>
+            <span class="big">17 + 24 + 16 + 15 = 72 / 100 · GOOD</span>
+          </div>
+        </div>
+        <div class="caption">
+          Interpretation: promising location · strong accessibility · healthy footfall drivers · meaningful competition.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Map Visualization Plan</h2>
+      <div class="map-grid">
+        <div class="map-canvas">
+          <div class="map-title">Google Maps canvas</div>
+          <div class="radius-label">3 km analysis radius</div>
+          <div class="radius"></div>
+
+          <div class="marker comp" style="top: 245px; left: 120px;"></div>
+          <div class="marker comp" style="top: 340px; left: 88px;"></div>
+          <div class="marker comp" style="top: 436px; left: 172px;"></div>
+          <div class="marker comp" style="top: 426px; left: 340px;"></div>
+          <div class="poi" style="top: 252px; left: 262px;"></div>
+          <div class="poi" style="top: 520px; left: 332px;"></div>
+          <div class="poi" style="top: 314px; left: 438px;"></div>
+
+          <div class="marker site" style="top: 308px; left: 248px; width: 46px; height: 46px;"></div>
+          <div class="site-label" style="top: 366px; left: 228px;">Your site</div>
+
+          <div class="popup">
+            <h3>Competitor name</h3>
+            <p>Rating: 4.2 · 320 reviews</p>
+            <p>0.4 km from site</p>
+          </div>
+        </div>
+
+        <div class="legend-panel">
+          <h3>Map layers</h3>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#1fa67a;"></div>
+            <div>Your site location</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#e34a49;"></div>
+            <div>Competitors</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-square"></div>
+            <div>POIs (offices, malls, hotels, transit)</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-line"></div>
+            <div>Analysis radius circle</div>
+          </div>
+
+          <div class="side-note">
+            <h4>On-click behaviour</h4>
+            <ul>
+              <li>Red marker -> competitor popup with name, rating, review count, distance.</li>
+              <li>Blue marker -> POI popup with type and demand relevance.</li>
+              <li>Green marker -> site score card with full 0-100 breakdown.</li>
+              <li>Layer toggles can show or hide competitors, POIs, and radius overlays.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Frontend + Backend Flow</h2>
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h3>Frontend (React)</h3>
+          <ul>
+            <li>Collect location and business type from the user.</li>
+            <li>Send <strong>POST /analyze-site</strong> to FastAPI backend.</li>
+            <li>Show loading, error, and success states.</li>
+            <li>Render score cards, simulation summary, and Google Map layers.</li>
+          </ul>
+        </div>
+        <div class="detail-card">
+          <h3>Backend (FastAPI)</h3>
+          <ul>
+            <li>Validate request and protect Google API credentials.</li>
+            <li>Call Geocoding, Places, and Distance Matrix APIs.</li>
+            <li>Engineer features and compute weighted score breakdown.</li>
+            <li>Return one structured JSON payload for UI and map rendering.</li>
+          </ul>
+        </div>
+        <div class="detail-card">
+          <h3>Edge Cases</h3>
+          <ul>
+            <li>No competitors found -> do not auto-award 30/30; use demand and POI context.</li>
+            <li>Invalid location -> return structured error such as <strong>GEOCODE_NOT_FOUND</strong>.</li>
+            <li>API failure -> return partial analysis only if explicitly marked partial.</li>
+          </ul>
+        </div>
+        <div class="detail-card">
+          <h3>Data Produced</h3>
+          <ul>
+            <li>Canonical coordinates and formatted address.</li>
+            <li>Competitor list and supporting POI list.</li>
+            <li>Travel times, engineered metrics, component scores, total score.</li>
+            <li>Marker-ready payload for Google Maps JavaScript API.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="response-card">
+        <h3 style="margin-top:0;">Example Response Contract</h3>
+        <pre>{
+  "input": {
+    "location": "Ahmedabad",
+    "business_type": "restaurant"
+  },
+  "site": {
+    "lat": 23.0225,
+    "lng": 72.5714,
+    "formatted_address": "Ahmedabad, Gujarat, India"
+  },
+  "features": {
+    "competitor_count": 18,
+    "avg_travel_time": 11.5,
+    "poi_counts": {
+      "office": 14,
+      "transit_station": 5,
+      "mall": 2,
+      "hotel": 7,
+      "hospital": 3,
+      "school": 6
+    }
+  },
+  "scores": {
+    "total_score": 72,
+    "competitor": 17,
+    "accessibility": 24,
+    "poi": 16,
+    "demand": 15
+  },
+  "summary": "Promising restaurant location with strong accessibility and healthy surrounding activity.",
+  "map_data": {
+    "center": { "lat": 23.0225, "lng": 72.5714 },
+    "radius_meters": 3000,
+    "competitors": [],
+    "pois": []
+  }
+}</pre>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
